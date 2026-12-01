@@ -500,3 +500,54 @@ GRANT EXECUTE ON FUNCTION
 TO authenticated;
 
 COMMIT;
+
+CREATE OR REPLACE FUNCTION public.get_delivery_contacts(
+    p_delivery_id UUID
+)
+RETURNS TABLE (
+    donor_name TEXT,
+    donor_phone TEXT,
+    ngo_name TEXT,
+    ngo_phone TEXT,
+    ngo_address TEXT
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+
+    IF auth.uid() IS NULL THEN
+        RAISE EXCEPTION 'Authentication required';
+    END IF;
+
+    RETURN QUERY
+    SELECT
+        dp.name,
+        dp.phone,
+        np.name,
+        np.phone,
+        np.address
+    FROM public.deliveries dv
+    JOIN public.claims c
+        ON c.id = dv.claim_id
+    JOIN public.donations d
+        ON d.id = c.donation_id
+    JOIN public.profiles dp
+        ON dp.id = d.donor_id
+    JOIN public.profiles np
+        ON np.id = c.ngo_id
+    WHERE dv.id = p_delivery_id
+      AND dv.volunteer_id = auth.uid()
+      AND c.status IN ('assigned', 'picked_up', 'delivered');
+
+END;
+$$;
+
+REVOKE ALL ON FUNCTION
+public.get_delivery_contacts(UUID)
+FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION
+public.get_delivery_contacts(UUID)
+TO authenticated;

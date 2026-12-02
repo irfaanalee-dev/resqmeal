@@ -501,6 +501,10 @@ TO authenticated;
 
 COMMIT;
 
+-- 9. GET DELIVERY CONTACTS
+
+DROP FUNCTION IF EXISTS public.get_delivery_contacts(UUID);
+
 CREATE OR REPLACE FUNCTION public.get_delivery_contacts(
     p_delivery_id UUID
 )
@@ -509,12 +513,14 @@ RETURNS TABLE (
     donor_phone TEXT,
     ngo_name TEXT,
     ngo_phone TEXT,
-    ngo_address TEXT
+    ngo_address TEXT,
+    ngo_latitude DOUBLE PRECISION,
+    ngo_longitude DOUBLE PRECISION
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = ''
-AS $$
+SET search_path TO ''
+AS $function$
 BEGIN
 
     IF auth.uid() IS NULL THEN
@@ -527,7 +533,9 @@ BEGIN
         dp.phone,
         np.name,
         np.phone,
-        np.address
+        np.address,
+        np.latitude,
+        np.longitude
     FROM public.deliveries dv
     JOIN public.claims c
         ON c.id = dv.claim_id
@@ -542,12 +550,94 @@ BEGIN
       AND c.status IN ('assigned', 'picked_up', 'delivered');
 
 END;
-$$;
+$function$;
 
-REVOKE ALL ON FUNCTION
-public.get_delivery_contacts(UUID)
+REVOKE ALL ON FUNCTION public.get_delivery_contacts(UUID)
 FROM PUBLIC, anon, authenticated;
 
-GRANT EXECUTE ON FUNCTION
-public.get_delivery_contacts(UUID)
+GRANT EXECUTE ON FUNCTION public.get_delivery_contacts(UUID)
 TO authenticated;
+
+
+-- 10. GET IMPACT STATISTICS
+
+CREATE OR REPLACE FUNCTION public.get_impact_stats()
+RETURNS jsonb
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+  SELECT jsonb_build_object(
+
+    'total_donations',
+    (SELECT COUNT(*) FROM public.donations),
+
+    'successful_rescues',
+    (SELECT COUNT(*) FROM public.claims
+     WHERE status = 'confirmed'),
+
+    'food_rescued_kg',
+    (SELECT COALESCE(SUM(c.claimed_quantity), 0)
+     FROM public.claims c
+     JOIN public.donations d
+       ON d.id = c.donation_id
+     WHERE c.status = 'confirmed'
+       AND d.quantity_unit = 'kg'),
+
+    'servings_rescued',
+    (SELECT COALESCE(SUM(c.claimed_quantity), 0)
+     FROM public.claims c
+     JOIN public.donations d
+       ON d.id = c.donation_id
+     WHERE c.status = 'confirmed'
+       AND d.quantity_unit = 'servings'),
+
+    'active_rescues',
+    (SELECT COUNT(*) FROM public.claims
+     WHERE status IN (
+       'claimed', 'assigned', 'picked_up', 'delivered'
+     )),
+
+    'success_rate',
+    (SELECT COALESCE(
+       ROUND(
+         100.0 * COUNT(*) FILTER (
+           WHERE status = 'confirmed'
+         ) / NULLIF(COUNT(*), 0), 2
+       ), 0)
+     FROM public.claims)
+
+  );
+$function$;
+
+REVOKE ALL ON FUNCTION public.get_impact_stats()
+FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.get_impact_stats()
+TO authenticated;
+
+
+-- 11. PUBLIC IMPACT STATISTICS FOR HOMEPAGE
+
+CREATE OR REPLACE FUNCTION public.get_public_impact_stats()
+RETURNS jsonb
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+  SELECT jsonb_build_object(
+    'total_donations', stats->'total_donations',
+    'successful_rescues', stats->'successful_rescues',
+    'food_rescued_kg', stats->'food_rescued_kg',
+    'servings_rescued', stats->'servings_rescued'
+  )
+  FROM (
+    SELECT public.get_impact_stats() AS stats
+  ) AS impact;
+$function$;
+
+REVOKE ALL ON FUNCTION public.get_public_impact_stats()
+FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.get_public_impact_stats()
+TO anon, authenticated;

@@ -56,19 +56,50 @@ export default function NotificationCard() {
   return (
     <Link
       href="/dashboard/notifications"
-      className="bg-white p-6 rounded-xl shadow hover:bg-green-100"
+      className="bg-white border border-green-100 p-6 rounded-2xl shadow-sm hover:shadow-md hover:border-green-400 transition"
     >
+
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-bold">Notifications</h2>
+
+        <span className="inline-flex items-center justify-center bg-green-100 text-green-800 rounded-xl w-12 h-12">
+
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+            <path d="M10 21h4" />
+          </svg>
+
+        </span>
 
         {count > 0 && (
-          <span className="bg-red-600 text-white px-3 py-1 rounded-full">
-            {count}
+          <span className="bg-red-100 text-red-700 text-xs font-semibold px-3 py-1 rounded-full">
+            {count} unread
           </span>
         )}
+
       </div>
 
-      <p>View food rescue updates.</p>
+      <h2 className="text-xl font-bold text-green-950 mt-4">
+        Notifications
+      </h2>
+
+      <p className="text-gray-500 text-sm mt-2">
+        Stay updated on food donations, claims and deliveries.
+      </p>
+
+      <p className="text-green-700 font-semibold text-sm mt-5">
+        View notifications →
+      </p>
+
     </Link>
   );
 }

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -150,113 +149,286 @@ export default function AvailableFood() {
   return (
     <RoleDashboard role="ngo" title="Available Food">
 
-      <div className="flex justify-between mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
 
-        <Link href="/dashboard/ngo" className="text-green-700">
-          Back to Dashboard
+        <Link
+          href="/dashboard/ngo"
+          className="text-green-700 text-sm font-semibold hover:underline"
+        >
+          ← Back to Dashboard
         </Link>
 
         <button
           onClick={loadDonations}
-          className="bg-green-700 text-white px-4 py-2 rounded"
+          className="bg-white border border-green-200 text-green-800 px-5 py-3 rounded-xl text-sm font-semibold hover:bg-green-50 transition"
         >
-          Refresh
+          ↻ Refresh
         </button>
 
       </div>
 
-      <p className="text-red-600 mb-4">{message}</p>
+      <div className="bg-green-950 text-white rounded-2xl p-6 sm:p-8 mb-6">
+
+        <p className="text-xs font-semibold text-green-300 tracking-wider">
+          FOOD DISCOVERY
+        </p>
+
+        <h2 className="text-3xl font-bold mt-2">
+          Discover available food donations.
+        </h2>
+
+        <p className="text-green-100 text-sm mt-3">
+          Find surplus food and claim donations for your community.
+        </p>
+
+        {!loading && (
+          <div className="mt-5">
+            <p className="text-4xl font-bold">
+              {donations.length}
+            </p>
+
+            <p className="text-green-200 text-sm mt-1">
+              Available donations
+            </p>
+          </div>
+        )}
+
+      </div>
+
+      {message && (
+        <p role="alert" className="bg-red-50 text-red-700 p-4 rounded-xl mb-6">
+          {message}
+        </p>
+      )}
 
       {!loading && !hasLocation && !message && (
-        <p className="text-orange-600 mb-4">
+        <p className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl mb-6 text-sm">
           NGO location is not available.
           Donations are sorted by pickup deadline.
         </p>
       )}
 
       {!loading && donations.length > 0 && (
-        <div className="mb-6">
+
+        <section className="bg-white border border-green-100 rounded-2xl p-4 sm:p-6 shadow-sm mb-6">
+
+          <h2 className="text-xl font-bold text-green-950">
+            Donation Locations
+          </h2>
+
+          <p className="text-gray-500 text-sm mt-1 mb-4">
+            Explore available food pickup locations on the map.
+          </p>
+
           <DonationMap donations={donations} />
-        </div>
+
+        </section>
+
       )}
 
       {!loading && hasLocation && donations.length > 0 && (
-        <p className="text-green-700 font-semibold mb-4">
-          Sorted by nearest pickup location
-        </p>
+
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
+
+          <h2 className="text-xl font-bold text-green-950">
+            Available Donations
+          </h2>
+
+          <span className="bg-green-100 text-green-800 text-xs font-semibold px-3 py-2 rounded-full">
+            Sorted by nearest pickup location
+          </span>
+
+        </div>
+
       )}
 
       {loading ? (
-        <p>Loading donations...</p>
+
+        <div className="bg-white border border-green-100 rounded-2xl p-10 text-center text-gray-500">
+          Loading donations...
+        </div>
+
       ) : donations.length === 0 ? (
-        !message && <p>No available food donations.</p>
+
+        !message && (
+          <div className="bg-white border border-green-100 rounded-2xl p-12 text-center">
+
+            <h2 className="text-xl font-bold text-green-950">
+              No available food donations
+            </h2>
+
+            <p className="text-gray-500 mt-2">
+              New donations will appear here when food becomes available.
+            </p>
+
+          </div>
+        )
+
       ) : (
-        <div className="grid md:grid-cols-2 gap-4">
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
           {donations.map((donation) => (
-            <div
+
+            <article
               key={donation.id}
-              className="bg-white p-6 rounded-xl shadow space-y-2"
+              className="bg-white border border-green-100 rounded-2xl shadow-sm p-5 sm:p-6 space-y-5 min-w-0"
             >
 
-              <h2 className="text-xl font-bold">
-                {donation.food_name}
-              </h2>
+              <div className="flex flex-wrap justify-between items-center gap-2">
 
-              <p className="font-semibold text-blue-700">
-                {donation.distance !== null
-                  ? `Distance: ${donation.distance.toFixed(2)} km (straight-line)`
-                  : "Distance: Not available"}
-              </p>
+                <span className={`text-xs font-semibold px-3 py-1 rounded-full ${
+                  donation.food_category === "veg"
+                    ? "bg-green-100 text-green-800"
+                    : "bg-red-100 text-red-700"
+                }`}>
+                  {donation.food_category === "veg"
+                    ? "Vegetarian"
+                    : "Non-Vegetarian"}
+                </span>
 
-              <p>{donation.description}</p>
+                <span className="bg-green-100 text-green-800 text-xs font-semibold px-3 py-1 rounded-full">
+                  Available
+                </span>
 
-              <p>
-                Category: {donation.food_category.replaceAll("_", " ")}
-              </p>
+              </div>
 
-              <p>
-                Available: {donation.remaining_quantity} {donation.quantity_unit}
-              </p>
+              <div>
 
-              <p>Packaging: {donation.packaging_type}</p>
+                <h2 className="text-2xl font-bold text-green-950 break-words">
+                  {donation.food_name}
+                </h2>
 
-              <p>Packaging Fee: ₹{donation.packaging_fee}</p>
+                <p className="text-gray-500 text-sm mt-2 break-words">
+                  {donation.description}
+                </p>
 
-              <p>Storage: {donation.storage_details || "Not specified"}</p>
+              </div>
 
-              <p>Allergens: {donation.allergens || "Not specified"}</p>
+              <div className="grid grid-cols-2 gap-3">
 
-              <p>Pickup Address: {donation.pickup_address}</p>
+                <div className="bg-green-50 rounded-xl p-4">
 
-              <p>
-                Prepared At: {new Date(donation.prepared_at).toLocaleString()}
-              </p>
+                  <p className="text-xs text-gray-500">
+                    Available Quantity
+                  </p>
 
-              <p>
-                Deadline: {new Date(donation.pickup_deadline).toLocaleString()}
-              </p>
+                  <p className="text-xl font-bold text-green-900 mt-1">
+                    {donation.remaining_quantity} {donation.quantity_unit}
+                  </p>
 
-              <p className="text-green-700 text-sm">
-                Food safety declared by donor
+                </div>
+
+                <div className="bg-blue-50 rounded-xl p-4">
+
+                  <p className="text-xs text-gray-500">
+                    Distance
+                  </p>
+
+                  <p className="text-xl font-bold text-blue-800 mt-1">
+                    {donation.distance !== null
+                      ? `${donation.distance.toFixed(2)} km`
+                      : "Unavailable"}
+                  </p>
+
+                  {donation.distance !== null && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      Straight-line distance
+                    </p>
+                  )}
+
+                </div>
+
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 text-sm">
+
+                <div>
+                  <p className="text-gray-500">Packaging</p>
+
+                  <p className="font-semibold capitalize mt-1">
+                    {donation.packaging_type}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-gray-500">Packaging Fee</p>
+
+                  <p className="font-semibold mt-1">
+                    ₹{donation.packaging_fee}
+                  </p>
+                </div>
+
+              </div>
+
+              <div className="border-t border-gray-100 pt-4 space-y-4 text-sm">
+
+                <div>
+                  <p className="text-gray-500">Storage Details</p>
+
+                  <p className="font-medium mt-1 break-words">
+                    {donation.storage_details || "Not specified"}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-gray-500">Allergens</p>
+
+                  <p className="font-medium mt-1 break-words">
+                    {donation.allergens || "Not specified"}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-gray-500">Pickup Address</p>
+
+                  <p className="font-medium mt-1 break-words">
+                    {donation.pickup_address}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-gray-500">Prepared At</p>
+
+                  <p className="font-medium mt-1">
+                    {new Date(donation.prepared_at).toLocaleString()}
+                  </p>
+                </div>
+
+              </div>
+
+              <div className="bg-amber-50 border border-amber-100 rounded-xl p-4">
+
+                <p className="text-xs font-semibold text-amber-800">
+                  PICKUP DEADLINE
+                </p>
+
+                <p className="text-sm font-bold text-amber-900 mt-1">
+                  {new Date(donation.pickup_deadline).toLocaleString()}
+                </p>
+
+              </div>
+
+              <p className="text-xs text-green-800 bg-green-50 rounded-lg p-3">
+                Food safety declared by donor. Not independently verified.
               </p>
 
               <button
                 onClick={() => claimFood(donation)}
                 disabled={claiming !== null}
-                className="w-full bg-green-700 text-white p-3 rounded mt-3"
+                className="w-full bg-green-700 hover:bg-green-800 text-white font-semibold py-3 rounded-xl transition"
               >
-
                 {claiming === donation.id
                   ? "Claiming..."
-                  : "Claim Food"}
-
+                  : "Claim Food →"}
               </button>
 
-            </div>
+            </article>
+
           ))}
 
         </div>
+
       )}
 
     </RoleDashboard>

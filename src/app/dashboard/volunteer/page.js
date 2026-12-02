@@ -41,42 +41,100 @@ export default function VolunteerDashboard() {
   return (
     <RoleDashboard role="volunteer" title="Volunteer Dashboard">
 
-      <div className="grid md:grid-cols-3 gap-4">
+      <div className="mb-8 rounded-2xl bg-green-950 text-white p-6 sm:p-8">
 
-        <Link href="/dashboard/volunteer/available-pickups"
-          className="relative bg-white p-6 rounded-xl shadow hover:bg-green-100">
+        <p className="text-green-300 text-sm font-semibold">
+          VOLUNTEER WORKSPACE
+        </p>
+
+        <h2 className="text-3xl font-bold mt-2">
+          Every delivery makes a difference.
+        </h2>
+
+        <p className="text-green-100 mt-3">
+          Connect food donors with NGOs through timely food collection and delivery.
+        </p>
+
+        <div className="mt-5">
+
+          <p className="text-4xl font-bold">
+            {pickupCount}
+          </p>
+
+          <p className="text-green-200 text-sm mt-1">
+            Available pickup requests
+          </p>
+
+        </div>
+
+        <Link
+          href="/dashboard/volunteer/available-pickups"
+          className="inline-block mt-6 bg-white text-green-900 px-6 py-3 rounded-xl font-semibold hover:bg-green-100 transition"
+        >
+          Find Pickup Requests →
+        </Link>
+
+      </div>
+
+      <h2 className="text-xl font-bold text-green-950 mb-4">
+        Quick Actions
+      </h2>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+        <Link
+          href="/dashboard/volunteer/available-pickups"
+          className="relative bg-white border border-green-100 p-6 rounded-2xl shadow-sm hover:shadow-md hover:border-green-400 transition"
+        >
 
           {pickupCount > 0 && (
-            <span className="absolute top-3 right-3 bg-red-600 text-white text-sm px-2 py-1 rounded-full">
-              {pickupCount}
+            <span className="absolute top-5 right-5 bg-green-100 text-green-800 text-sm font-bold px-3 py-1 rounded-full">
+              {pickupCount} available
             </span>
           )}
 
-          <h2 className="text-xl font-bold">Available Pickups</h2>
-          <p>Find and accept food pickup requests.</p>
+          <span className="inline-block bg-green-100 text-green-800 rounded-xl px-4 py-3 font-bold">
+            01
+          </span>
 
-        </Link>
+          <h2 className="text-xl font-bold text-green-950 mt-4">
+            Available Pickups
+          </h2>
 
-        <Link href="/dashboard/volunteer/my-deliveries"
-          className="bg-white p-6 rounded-xl shadow hover:bg-green-100">
+          <p className="text-gray-500 text-sm mt-2">
+            Find and accept food pickup requests from donors.
+          </p>
 
-          <h2 className="text-xl font-bold">My Deliveries</h2>
-          <p>Manage food collection and delivery.</p>
+          <p className="text-green-700 font-semibold text-sm mt-5">
+            Explore pickups →
+          </p>
 
         </Link>
 
         <Link
-          href="/dashboard/impact"
-          className="block bg-white p-6 rounded-xl shadow"
+          href="/dashboard/volunteer/my-deliveries"
+          className="bg-white border border-green-100 p-6 rounded-2xl shadow-sm hover:shadow-md hover:border-green-400 transition"
         >
-          <h2 className="text-xl font-bold text-green-700">
-            Impact Dashboard
+
+          <span className="inline-block bg-green-100 text-green-800 rounded-xl px-4 py-3 font-bold">
+            02
+          </span>
+
+          <h2 className="text-xl font-bold text-green-950 mt-4">
+            My Deliveries
           </h2>
 
-          <p className="text-gray-600 mt-2">
-            View food rescue statistics and community impact.
+          <p className="text-gray-500 text-sm mt-2">
+            Manage food collection, navigation and delivery progress.
           </p>
+
+          <p className="text-green-700 font-semibold text-sm mt-5">
+            Manage deliveries →
+          </p>
+
         </Link>
+
+        
 
         <NotificationCard />
 

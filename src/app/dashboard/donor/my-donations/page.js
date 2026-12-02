@@ -72,128 +72,325 @@ export default function MyDonations() {
     return donation.status;
   }
 
+  function statusStyle(status) {
+    if (status === "available" || status === "confirmed") {
+      return "bg-green-100 text-green-800";
+    }
+
+    if (status === "expired" || status === "cancelled") {
+      return "bg-red-100 text-red-700";
+    }
+
+    if (status === "fully_claimed" || status === "claimed") {
+      return "bg-blue-100 text-blue-800";
+    }
+
+    return "bg-amber-100 text-amber-800";
+  }
+
+  const stages = [
+    "claimed",
+    "assigned",
+    "picked_up",
+    "delivered",
+    "confirmed",
+  ];
+
+  const stageLabels = [
+    "Claimed",
+    "Assigned",
+    "Picked Up",
+    "Delivered",
+    "Confirmed",
+  ];
+
   return (
     <RoleDashboard role="donor" title="My Donations">
 
-      <div className="flex justify-between mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
 
-        <Link href="/dashboard/donor" className="text-green-700">
-          Back to Dashboard
+        <Link
+          href="/dashboard/donor"
+          className="text-green-700 text-sm font-semibold hover:underline"
+        >
+          ← Back to Dashboard
         </Link>
 
-        <Link href="/dashboard/donor/post-food"
-          className="bg-green-700 text-white px-4 py-2 rounded">
+        <Link
+          href="/dashboard/donor/post-food"
+          className="bg-green-700 hover:bg-green-800 text-white px-5 py-3 rounded-xl font-semibold text-sm transition"
+        >
           + Post Food
         </Link>
 
       </div>
 
-      <p className="text-red-600">{message}</p>
+      {message && (
+        <p role="alert" className="bg-red-50 text-red-700 rounded-xl p-4 mb-6">
+          {message}
+        </p>
+      )}
 
       {loading ? (
-        <p>Loading donations...</p>
+
+        <div className="bg-white rounded-2xl border border-green-100 p-10 text-center text-gray-500">
+          Loading donations...
+        </div>
+
       ) : donations.length === 0 && !message ? (
-        <p>No donations posted yet.</p>
+
+        <div className="bg-white rounded-2xl border border-green-100 p-12 text-center">
+
+          <h2 className="text-xl font-bold text-green-950">
+            No donations yet
+          </h2>
+
+          <p className="text-gray-500 mt-2">
+            Start your first food donation and make a difference.
+          </p>
+
+          <Link
+            href="/dashboard/donor/post-food"
+            className="inline-block bg-green-700 text-white px-5 py-3 rounded-xl mt-5 font-semibold"
+          >
+            Create First Donation
+          </Link>
+
+        </div>
+
       ) : (
-        <div className="grid md:grid-cols-2 gap-4">
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
           {donations.map((donation) => (
-            <div key={donation.id}
-              className="bg-white p-6 rounded-xl shadow space-y-2">
 
-              <h2 className="text-xl font-bold">
-                {donation.food_name}
-              </h2>
+            <article
+              key={donation.id}
+              className="bg-white border border-green-100 rounded-2xl shadow-sm p-5 sm:p-6 space-y-5 min-w-0"
+            >
 
-              <p>Category: {donation.food_category.replaceAll("_", " ")}</p>
+              <div className="flex flex-wrap justify-between items-start gap-3">
 
-              <p>
-                Total Quantity: {donation.quantity} {donation.quantity_unit}
-              </p>
+                <div className="min-w-0">
 
-              <p>
-                Remaining: {donation.remaining_quantity} {donation.quantity_unit}
-              </p>
+                  <span className={`inline-block text-xs font-semibold px-3 py-1 rounded-full ${
+                    donation.food_category === "veg"
+                      ? "bg-green-100 text-green-800"
+                      : "bg-red-100 text-red-700"
+                  }`}>
+                    {donation.food_category === "veg"
+                      ? "Vegetarian"
+                      : "Non-Vegetarian"}
+                  </span>
 
-              <p>Packaging: {donation.packaging_type}</p>
+                  <h2 className="text-2xl font-bold text-green-950 mt-3 break-words">
+                    {donation.food_name}
+                  </h2>
 
-              <p>Packaging Fee: ₹{donation.packaging_fee}</p>
+                </div>
 
-              <p>Pickup Address: {donation.pickup_address}</p>
+                <span className={`text-xs font-semibold px-3 py-1 rounded-full capitalize ${
+                  statusStyle(getStatus(donation))
+                }`}>
+                  {getStatus(donation).replaceAll("_", " ")}
+                </span>
 
-              <p>
-                Deadline: {new Date(donation.pickup_deadline).toLocaleString()}
-              </p>
+              </div>
 
-              <p className="font-bold capitalize text-green-700">
-                Status: {getStatus(donation).replaceAll("_", " ")}
-              </p>
+              <div className="grid grid-cols-2 gap-3">
+
+                <div className="bg-green-50 rounded-xl p-4">
+
+                  <p className="text-xs text-gray-500">
+                    Total Quantity
+                  </p>
+
+                  <p className="text-xl font-bold text-green-900 mt-1">
+                    {donation.quantity} {donation.quantity_unit}
+                  </p>
+
+                </div>
+
+                <div className="bg-gray-50 rounded-xl p-4">
+
+                  <p className="text-xs text-gray-500">
+                    Remaining Quantity
+                  </p>
+
+                  <p className="text-xl font-bold text-gray-800 mt-1">
+                    {donation.remaining_quantity} {donation.quantity_unit}
+                  </p>
+
+                </div>
+
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 text-sm">
+
+                <div>
+                  <p className="text-gray-500">Packaging</p>
+
+                  <p className="font-semibold capitalize mt-1">
+                    {donation.packaging_type}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-gray-500">Packaging Fee</p>
+
+                  <p className="font-semibold mt-1">
+                    ₹{donation.packaging_fee}
+                  </p>
+                </div>
+
+              </div>
+
+              <div className="border-t border-gray-100 pt-4 space-y-4 text-sm">
+
+                <div>
+                  <p className="text-gray-500">
+                    Pickup Address
+                  </p>
+
+                  <p className="font-medium mt-1 break-words">
+                    {donation.pickup_address}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-gray-500">
+                    Pickup Deadline
+                  </p>
+
+                  <p className="font-medium mt-1">
+                    {new Date(donation.pickup_deadline).toLocaleString()}
+                  </p>
+                </div>
+
+              </div>
+
               {donation.claims?.map((claim) => {
+
                 const delivery = Array.isArray(claim.deliveries)
                   ? claim.deliveries[0]
                   : claim.deliveries;
 
+                const currentStage = stages.indexOf(claim.status);
+
                 return (
-                  <div key={claim.id}
-                    className="bg-green-50 p-4 rounded mt-3 space-y-2">
 
-                    <h3 className="font-bold">Delivery Tracking</h3>
+                  <div
+                    key={claim.id}
+                    className="bg-green-50 border border-green-100 rounded-xl p-4 space-y-4"
+                  >
 
-                    <p>
-                      Claimed Quantity: {claim.claimed_quantity}
-                      {" "}{donation.quantity_unit}
+                    <div className="flex flex-wrap justify-between items-center gap-2">
+
+                      <h3 className="font-bold text-green-950">
+                        Delivery Tracking
+                      </h3>
+
+                      <span className={`text-xs font-semibold px-3 py-1 rounded-full capitalize ${
+                        statusStyle(claim.status)
+                      }`}>
+                        {claim.status.replaceAll("_", " ")}
+                      </span>
+
+                    </div>
+
+                    <p className="text-sm text-gray-600">
+                      Claimed Quantity:{" "}
+                      <strong className="text-gray-900">
+                        {claim.claimed_quantity} {donation.quantity_unit}
+                      </strong>
                     </p>
 
-                    <p className="capitalize font-bold text-green-700">
-                      Delivery Status: {claim.status.replaceAll("_", " ")}
-                    </p>
+                    {/* Delivery Progress */}
+
+                    {currentStage >= 0 && (
+
+                      <div className="grid grid-cols-5 gap-1 py-3">
+
+                        {stageLabels.map((stage, index) => (
+
+                          <div key={stage} className="text-center min-w-0">
+
+                            <div className={`h-2 rounded-full ${
+                              index <= currentStage
+                                ? "bg-green-600"
+                                : "bg-gray-200"
+                            }`} />
+
+                            <p className={`text-[10px] sm:text-xs mt-2 ${
+                              index <= currentStage
+                                ? "text-green-800 font-semibold"
+                                : "text-gray-500"
+                            }`}>
+                              {stage}
+                            </p>
+
+                          </div>
+
+                        ))}
+
+                      </div>
+
+                    )}
 
                     {claim.status === "claimed" && (
-                      <p>Waiting for a volunteer.</p>
+                      <p className="text-sm text-gray-600">
+                        Waiting for a volunteer.
+                      </p>
                     )}
 
                     {claim.status === "assigned" && (
-                      <p>Volunteer assigned for pickup.</p>
-                    )}
-
-                    {delivery?.picked_up_at && (
-                      <p>
-                        Picked Up: {
-                          new Date(delivery.picked_up_at).toLocaleString()
-                        }
+                      <p className="text-sm text-gray-600">
+                        Volunteer assigned for pickup.
                       </p>
                     )}
 
-                    {delivery?.delivered_at && (
-                      <p>
-                        Delivered: {
-                          new Date(delivery.delivered_at).toLocaleString()
-                        }
-                      </p>
-                    )}
+                    <div className="space-y-2 text-xs text-gray-600">
 
-                    {delivery?.confirmed_at && (
-                      <p>
-                        Confirmed: {
-                          new Date(delivery.confirmed_at).toLocaleString()
-                        }
-                      </p>
-                    )}
+                      {delivery?.picked_up_at && (
+                        <p>
+                          Picked Up:{" "}
+                          {new Date(delivery.picked_up_at).toLocaleString()}
+                        </p>
+                      )}
+
+                      {delivery?.delivered_at && (
+                        <p>
+                          Delivered:{" "}
+                          {new Date(delivery.delivered_at).toLocaleString()}
+                        </p>
+                      )}
+
+                      {delivery?.confirmed_at && (
+                        <p>
+                          Confirmed:{" "}
+                          {new Date(delivery.confirmed_at).toLocaleString()}
+                        </p>
+                      )}
+
+                    </div>
 
                     {claim.status === "confirmed" && (
-                      <p className="font-bold text-green-700">
-                        Food successfully received by NGO.
+                      <p className="bg-green-100 rounded-lg p-3 text-sm font-semibold text-green-800">
+                        ✓ Food successfully received by NGO.
                       </p>
                     )}
 
                   </div>
+
                 );
               })}
 
-            </div>
+            </article>
+
           ))}
 
         </div>
+
       )}
 
     </RoleDashboard>

@@ -57,10 +57,12 @@ export default function SetupProfile() {
 
   async function saveProfile(e) {
     e.preventDefault();
+
     if (role === "ngo" && (latitude === null || longitude === null)) {
       setMessage("Please select your NGO delivery location.");
       return;
     }
+
     setLoading(true);
     setMessage("");
 
@@ -92,104 +94,229 @@ export default function SetupProfile() {
   }
 
   if (!ready) {
-    return <p className="p-8">{message || "Loading..."}</p>;
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-green-50">
+        <p className="text-green-800 font-medium">
+          {message || "Loading your profile..."}
+        </p>
+      </main>
+    );
   }
 
+  const inputStyle =
+    "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 transition";
+
+  const roles = [
+    {
+      value: "donor",
+      title: "Food Donor",
+      description: "Donate surplus food",
+    },
+    {
+      value: "ngo",
+      title: "NGO",
+      description: "Receive food donations",
+    },
+    {
+      value: "volunteer",
+      title: "Volunteer",
+      description: "Collect and deliver food",
+    },
+  ];
+
   return (
-    <main className="min-h-screen flex items-center justify-center bg-green-50">
-      <form
-        onSubmit={saveProfile}
-        className="bg-white text-gray-900 p-8 rounded-xl shadow-md w-full max-w-md space-y-4"
-      >
-        <h1 className="text-2xl font-bold text-green-700">
-          Complete Your Profile
-        </h1>
+    <main className="min-h-screen bg-green-50 text-gray-900 px-4 py-10">
 
-        <input
-          placeholder="Name / Organization Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="w-full border p-3 rounded"
-          required
-        />
+      <div className="max-w-2xl mx-auto">
 
-        <label>Select Role</label>
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-green-800">
+            ResQMeal
+          </h1>
 
-        <select
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
-          className="w-full border p-3 rounded"
+          <p className="text-gray-500 text-sm mt-2">
+            Rescue Food. Reduce Waste.
+          </p>
+        </div>
+
+        <form
+          onSubmit={saveProfile}
+          className="bg-white rounded-3xl border border-green-100 shadow-sm p-6 sm:p-10 space-y-6"
         >
-          <option value="donor">Donor</option>
-          <option value="ngo">NGO</option>
-          <option value="volunteer">Volunteer</option>
-        </select>
 
-        {role === "donor" && (
-          <select
-            value={donorType}
-            onChange={(e) => setDonorType(e.target.value)}
-            className="w-full border p-3 rounded"
-          >
-            <option value="hotel">Hotel</option>
-            <option value="restaurant">Restaurant</option>
-            <option value="catering">Catering Service</option>
-            <option value="marriage_hall">Marriage Hall</option>
-            <option value="canteen">Canteen</option>
-            <option value="bakery">Bakery</option>
-            <option value="individual">Individual</option>
-          </select>
-        )}
+          <div>
+            <span className="text-xs font-semibold text-green-700 uppercase tracking-wider">
+              Account Setup
+            </span>
 
-        <input
-          type="tel"
-          placeholder="Phone Number"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          className="w-full border p-3 rounded"
-          required
-        />
+            <h2 className="text-3xl font-bold text-green-950 mt-2">
+              Complete your profile
+            </h2>
 
-        <textarea
-          placeholder="Address"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          className="w-full border p-3 rounded"
-          required
-        />
+            <p className="text-gray-500 mt-2 text-sm">
+              Tell us about yourself and how you would like
+              to contribute to food rescue.
+            </p>
+          </div>
 
-        {role === "ngo" && (
           <div className="space-y-2">
-
-            <label className="font-semibold">
-              NGO Delivery Location
+            <label htmlFor="name" className="text-sm font-semibold">
+              Name / Organization Name
             </label>
 
-            <p className="text-sm text-gray-600">
-              Select the exact location of your NGO.
-            </p>
+            <input
+              id="name"
+              placeholder="Enter your name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className={inputStyle}
+              required
+            />
+          </div>
 
-            <LocationPicker
-              latitude={latitude}
-              longitude={longitude}
-              onChange={(lat, lng) => {
-                setLatitude(lat);
-                setLongitude(lng);
-              }}
+          <div className="space-y-3">
+
+            <label className="text-sm font-semibold">
+              Choose your role
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+              {roles.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setRole(item.value)}
+                  aria-pressed={role === item.value}
+                  className={`rounded-xl border-2 p-4 text-left transition cursor-pointer ${
+                    role === item.value
+                      ? "border-green-600 bg-green-50"
+                      : "border-gray-200 hover:border-green-300"
+                  }`}
+                >
+                  <p className="font-semibold text-green-950">
+                    {item.title}
+                  </p>
+
+                  <p className="text-xs text-gray-500 mt-2">
+                    {item.description}
+                  </p>
+                </button>
+              ))}
+
+            </div>
+          </div>
+
+          {role === "donor" && (
+            <div className="space-y-2">
+
+              <label htmlFor="donorType" className="text-sm font-semibold">
+                Donor Type
+              </label>
+
+              <select
+                id="donorType"
+                value={donorType}
+                onChange={(e) => setDonorType(e.target.value)}
+                className={inputStyle}
+              >
+                <option value="hotel">Hotel</option>
+                <option value="restaurant">Restaurant</option>
+                <option value="catering">Catering Service</option>
+                <option value="marriage_hall">Marriage Hall</option>
+                <option value="canteen">Canteen</option>
+                <option value="bakery">Bakery</option>
+                <option value="individual">Individual</option>
+              </select>
+
+            </div>
+          )}
+
+          <div className="space-y-2">
+
+            <label htmlFor="phone" className="text-sm font-semibold">
+              Phone Number
+            </label>
+
+            <input
+              id="phone"
+              type="tel"
+              placeholder="Enter your phone number"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className={inputStyle}
+              required
             />
 
           </div>
-        )}
 
-        <button
-          disabled={loading}
-          className="w-full bg-green-700 text-white p-3 rounded"
-        >
-          {loading ? "Saving..." : "Save Profile"}
-        </button>
+          <div className="space-y-2">
 
-        <p className="text-sm text-red-600">{message}</p>
-      </form>
+            <label htmlFor="address" className="text-sm font-semibold">
+              Address
+            </label>
+
+            <textarea
+              id="address"
+              placeholder="Enter your complete address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              className={inputStyle}
+              rows={3}
+              required
+            />
+
+          </div>
+
+          {role === "ngo" && (
+            <div className="space-y-3 rounded-xl border border-green-200 bg-green-50 p-4">
+
+              <h3 className="font-semibold text-green-900">
+                NGO Delivery Location
+              </h3>
+
+              <p className="text-sm text-gray-600">
+                Select the exact location where volunteers
+                should deliver the food.
+              </p>
+
+              <LocationPicker
+                latitude={latitude}
+                longitude={longitude}
+                onChange={(lat, lng) => {
+                  setLatitude(lat);
+                  setLongitude(lng);
+                }}
+              />
+
+            </div>
+          )}
+
+          {message && (
+            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+              {message}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-xl bg-green-700 hover:bg-green-800 text-white font-semibold py-4 transition cursor-pointer disabled:opacity-60"
+          >
+            {loading ? "Saving your profile..." : "Complete Profile →"}
+          </button>
+
+          <p className="text-center text-xs text-gray-500">
+            Together, we can reduce food waste and support communities.
+          </p>
+
+        </form>
+
+        <p className="text-center text-sm text-gray-500 mt-6">
+          © 2026 ResQMeal
+        </p>
+
+      </div>
     </main>
   );
 }
